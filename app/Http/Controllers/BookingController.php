@@ -173,6 +173,7 @@ class BookingController extends Controller
             'cancelUrl' => $this->signedUrl('booking.cancel', $bookingID),
             'payUrl'    => $this->signedUrl('booking.pay', $bookingID),
             'qrUrl'     => $booking->qris_url ? $this->signedUrl('booking.qr', $bookingID) : null,
+            'qrSourceUrl'  => $booking->qris_url,
         ]);
     }
 
@@ -201,6 +202,7 @@ class BookingController extends Controller
 
         return response()->json([
             'qr_url'     => $this->signedUrl('booking.qr', $bookingID),
+            'qr_source_url' => $booking->qris_url,
             'expires_at' => $booking->expires_at->toIso8601String(),
         ]);
     }

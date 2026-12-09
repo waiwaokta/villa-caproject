@@ -712,7 +712,8 @@ function initNotaPage() {
     const statusUrl = page.dataset.statusUrl;
     const cancelUrl = page.dataset.cancelUrl;
     const payUrl    = page.dataset.payUrl;
-    const qrUrl     = page.dataset.qrUrl; // terisi kalau halaman di-reload setelah QR dibuat
+    const qrUrl     = page.dataset.qrUrl;
+    const qrSourceUrl = page.dataset.qrSourceUrl; // url asli midtrans
     const csrf      = page.dataset.csrf;
     const cd        = document.getElementById('countdown');
     const modal     = document.getElementById('leaveModal');
@@ -774,12 +775,14 @@ function initNotaPage() {
     });
 
     // Tampilkan QR dan mulai polling status pembayaran
-    function showQr(url) {
+    function showQr(url, sourceUrl) { // tambah parameter sourceUrl
         qrisImg.src = url;
         qrisImg.hidden = false;
         holder.hidden = true;
         qrisBox.hidden = false;
         btnPay.hidden = true;
+        document.getElementById('qrisUrl').value = sourceUrl || ''; // isi kolom dgn URL Midtrans
+        document.getElementById('qrisUrlBox').hidden = !sourceUrl;
         if (!pollTimer) pollTimer = setInterval(pollStatus, 4000);
     }
 
@@ -789,6 +792,7 @@ function initNotaPage() {
         pollTimer = null;
         qrisImg.hidden = true;
         qrisBox.hidden = true;
+        document.getElementById('qrisUrlBox').hidden = true;
         btnPay.hidden = false;
         btnPay.disabled = false;
     }
@@ -824,7 +828,7 @@ function initNotaPage() {
             if (!res.ok) throw new Error(data.error || 'Gagal membuat QRIS.');
 
             expires = new Date(data.expires_at); // batas waktu diperpanjang sejak QR dibuat
-            showQr(data.qr_url);
+            showQr(data.qr_url, data.qr_source_url);
             setButtonLoading(btnPay, false);
         } catch (err) {
             console.error('Gagal membuat QRIS', err);
@@ -834,7 +838,19 @@ function initNotaPage() {
         }
     });
 
-    if (qrUrl) showQr(qrUrl); // halaman di-reload setelah QR dibuat
+    document.getElementById('copyQrisUrl').addEventListener('click', async () => {
+        const input = document.getElementById('qrisUrl');
+        const msg = document.getElementById('copyQrisMsg');
+        try {
+            await navigator.clipboard.writeText(input.value);
+        } catch (e) {
+            input.select(); document.execCommand('copy');
+        }
+        msg.textContent = 'URL tersalin';
+        setTimeout(() => msg.textContent = '', 2000);
+    });
+
+    if (qrUrl) showQr(qrUrl, qrSourceUrl); // halaman di-reload setelah QR dibuat
 }
 
 // ============================================

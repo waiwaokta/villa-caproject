@@ -2734,6 +2734,12 @@ a { text-decoration: none; color: inherit; }
 #qrisBox p { font-size: .85rem; color: #666; margin-top: .35rem; text-wrap: balance; }
 #qrisBox #payState { color: #B8720A; }
 
+.qris-url-box { margin-top: 12px; max-width: 360px; }
+.qris-url-box label { display: block; font-size: 12px; margin-bottom: 4px; }
+.qris-url-row { display: flex; gap: 6px; }
+.qris-url-row input { flex: 1; min-width: 0; padding: 6px 8px; font-size: 12px; } /* min-width 0 biar URL panjang tidak melebar */
+.qris-url-row button { padding: 6px 12px; cursor: pointer; }
+
 @media (max-width: 600px) {
     #btnPay { justify-self: stretch; }
 }
