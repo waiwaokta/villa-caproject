@@ -37,11 +37,17 @@
                 </div>
                 <div class="sf sf-checkin">
                     <label>Check-in</label>
-                    <input type="date" id="filter-checkin" min="{{ date('Y-m-d') }}" value="{{ request('check_in') }}">
+                    <div class="date-field">
+                        <span class="date-display" data-for="filter-checkin" data-placeholder="Pilih tanggal"></span>
+                        <input type="date" id="filter-checkin" aria-label="Check-in" min="{{ date('Y-m-d') }}" value="{{ request('check_in') }}">
+                    </div>
                 </div>
                 <div class="sf sf-checkout">
                     <label>Check-out</label>
-                    <input type="date" id="filter-checkout" value="{{ request('check_out') }}">
+                    <div class="date-field">
+                        <span class="date-display" data-for="filter-checkout" data-placeholder="Pilih tanggal"></span>
+                        <input type="date" id="filter-checkout" aria-label="Check-out" value="{{ request('check_out') }}">
+                    </div>
                 </div>
                 <div class="sf sf-capacity">
                     <label>Kapasitas</label>

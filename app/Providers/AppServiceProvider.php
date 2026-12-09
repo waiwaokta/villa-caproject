@@ -25,5 +25,8 @@ class AppServiceProvider extends ServiceProvider
             }
             // kalau gak ada X-Forwarded-Host, biarin default APP_URL yang dipakai, gak usah override
         }
+        if (str_contains(request()->getHost(), 'ngrok')) {
+            URL::forceScheme('https');
+        }
     }
 }

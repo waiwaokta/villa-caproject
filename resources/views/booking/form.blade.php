@@ -57,11 +57,17 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Check-in</label>
-                            <input type="date" name="check_in" id="inputCheckIn" required min="{{ date('Y-m-d') }}" value="{{ old('check_in', $prefillCheckIn) }}" class="{{ $errors->has('date_taken') ? 'input-error' : '' }}">
+                            <div class="date-field {{ $errors->has('date_taken') ? 'input-error' : '' }}"> {{-- kotak tampilan kustom, input asli transparan di atasnya --}}
+                                <span class="date-display" data-placeholder="Pilih tanggal"></span>
+                                <input type="date" name="check_in" id="inputCheckIn" aria-label="Check-in" required min="{{ date('Y-m-d') }}" value="{{ old('check_in', $prefillCheckIn) }}">
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Check-out</label>
-                            <input type="date" name="check_out" id="inputCheckOut" required min="{{ date('Y-m-d', strtotime('+1 day')) }}" value="{{ $prefillCheckOut }}" class="{{ $errors->has('date_taken') ? 'input-error' : '' }}">
+                            <div class="date-field {{ $errors->has('date_taken') ? 'input-error' : '' }}"> {{-- sama seperti check-in --}}
+                                <span class="date-display" data-placeholder="Pilih tanggal"></span>
+                                <input type="date" name="check_out" id="inputCheckOut" aria-label="Check-out" required min="{{ date('Y-m-d', strtotime('+1 day')) }}" value="{{ $prefillCheckOut }}">
+                            </div>
                         </div>
                     </div>
                     <p class="form-hint"><i class="ti ti-info-circle"></i> Check-in mulai 14:00, check-out maksimal 12:00</p>

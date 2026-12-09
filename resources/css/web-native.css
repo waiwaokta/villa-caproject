@@ -558,25 +558,17 @@ a { text-decoration: none; color: inherit; }
    ENTRANCE ANIMATION — hero h1 & p, fade+blur+slide up
    ============================================ */
 @keyframes heroFadeInUp {
-    from {
-        opacity: 0;
-        filter: blur(5px);
-        transform: translateY(24px);
-    }
-    to {
-        opacity: 1;
-        filter: blur(0);
-        transform: translateY(0);
-    }
+    from { opacity: 0; filter: blur(5px); transform: translateY(24px); }
+    to   { opacity: 1; filter: none; transform: none; } /* none, bukan blur(0) dan translateY(0), supaya tidak jadi layer GPU permanen */
 }
 
 .hero h1 {
-    animation: heroFadeInUp 0.9s ease-out both; 
+    animation: heroFadeInUp 0.9s ease-out backwards; /* backwards, bukan both: setelah selesai efek dilepas */
 }
 
 .hero p {
-    animation: heroFadeInUp 0.9s ease-out both; 
-    animation-delay: 0.15s; 
+    animation: heroFadeInUp 0.9s ease-out backwards;
+    animation-delay: 0.15s;
 }
 
 .search-box {
@@ -592,7 +584,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .hero .search-box {
-    animation: heroFadeInUp 0.9s ease-out both;
+    animation: heroFadeInUp 0.9s ease-out backwards;
     animation-delay: 0.3s;
 }
 
@@ -992,7 +984,7 @@ a { text-decoration: none; color: inherit; }
     .search-box .sf.sf-checkout { order: 2; }
 
     /* baris 2: lokasi, kapasitas, tombol cari kecil */
-    .search-box .sf.sf-lokasi   { order: 3; flex: 0 0 calc(50% - 5px);; min-width: 0; }
+    .search-box .sf.sf-lokasi   { order: 3; flex: 0 0 calc(50% - 5px); min-width: 0; }
     .search-box .sf.sf-capacity { order: 4; flex: 0 0 84px; min-width: 0; }
     .search-box .search-btn {
         order: 5;
@@ -1003,6 +995,49 @@ a { text-decoration: none; color: inherit; }
         justify-content: center;
     }
     .search-btn-text { display: none; }
+}
+
+/* ---------- Perbaikan iOS Safari: date, select, number ---------- */
+@supports (-webkit-touch-callout: none) {
+    .hero-section-wrap::before { mix-blend-mode: normal; opacity: .3; }
+}
+.sf input {
+    font-size: 13px;
+}
+.sf select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    height: 38px;
+    line-height: 1.2;
+    border-radius: 8px;
+}
+.date-field { position: relative; height: 38px; overflow: hidden; border: 1.5px solid #ebebeb; border-radius: 8px; background: #fff; transition: border-color .2s; } /* ukuran kotak sama di semua browser */
+.date-field:focus-within { border-color: var(--blue-accent); }
+.date-display { display: flex; align-items: center; height: 100%; padding: 0 10px; font-size: 13px; font-weight: 500; color: #1a1a18; white-space: nowrap; } /* teks tanggal */
+.date-display.is-empty { color: #aaa; } /* warna placeholder */
+.sf .date-field input[type="date"],
+.form-group .date-field input[type="date"] {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; min-width: 0; max-width: none;
+    margin: 0; padding: 0; border: 0;
+    opacity: 0;
+    -webkit-appearance: none; appearance: none;
+    cursor: pointer; font-size: 16px;
+}
+.form-group .date-field { height: 42px; border-color: #e5e5e1; }
+.form-group .date-display { padding: 0 12px; }
+.date-field.input-error { border-color: #E53E3E; background: #FFF8F8; } 
+.date-field input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.sf select {
+    font-size: 13px;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23777' stroke-width='2'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
 }
 
 /* ============================================
@@ -1621,11 +1656,15 @@ a { text-decoration: none; color: inherit; }
 
 /* RESPONSIVE — Form Booking */
 @media (max-width: 968px) {
-    .booking-grid { grid-template-columns: 1fr; }
+    .booking-grid { grid-template-columns: 1fr; gap: 0;}
     .estimate-card { position: static; }
 }
 
 @media (max-width: 640px) {
+    .form-row { gap: 0; }
+    .form-row .form-group:last-child { margin-bottom: 0; }
+    .form-section > .form-group:last-child { margin-bottom: 0; }
+    .form-hint { margin-top: 10px; }
     .booking-page { padding: 20px; }
     .form-row, .radio-group { grid-template-columns: 1fr; }
     .booking-header h1 { font-size: 20px; }
