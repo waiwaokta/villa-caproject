@@ -39,7 +39,7 @@ Route::get('/foto/{photoID}', [BerandaController::class, 'foto'])
 
 // Cari villa
 Route::get('/cari', [VillaController::class, 'search'])
-    ->name('villa.search');
+    ->name('villa.search')->middleware('throttle:60,1');
 
 // Booking — form & submit
 Route::get('/booking/{villaID}', [BookingController::class, 'create'])

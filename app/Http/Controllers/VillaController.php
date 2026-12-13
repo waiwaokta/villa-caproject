@@ -27,27 +27,42 @@ class VillaController extends Controller
     }
     public function search(Request $request)
     {
+        $request->validate([ // Tolak input aneh sebelum menyentuh query
+            'q'         => ['nullable', 'string', 'max:100'], // string saja, maksimal 100 karakter (server-side, bukan hanya maxlength HTML)
+            'lokasi'    => ['nullable', 'string', 'max:100'],
+            'check_in'  => ['nullable', 'date_format:Y-m-d'],
+            'check_out' => ['nullable', 'date_format:Y-m-d'],
+            'capacity'  => ['nullable', 'integer', 'min:1', 'max:999'],
+            'sort'      => ['nullable', 'in:terbaru,harga-asc,harga-desc,nama-asc,nama-desc'],
+        ]);
+
+        $q = mb_substr(mb_scrub(trim((string) $request->query('q', ''))), 0, 100); // kata kunci dari navbar
+        $applyAvailability = $q === '' || $request->filled('check_in') || $request->filled('check_out'); // ada kata kunci tanpa tanggal, filter ketersediaan dilewati
+        $firstWord = collect(preg_split('/\s+/', $q, -1, PREG_SPLIT_NO_EMPTY))->first(fn ($w) => mb_strtolower($w) !== 'villa') ?? $q; // kata pertama selain "villa", untuk urutan relevansi
+        $likeFirst = '%' . addcslashes($firstWord, '%_\\') . '%';
+
         $checkIn  = $request->filled('check_in') ? Carbon::parse($request->check_in) : Carbon::today();
         $checkOut = $request->filled('check_out') ? Carbon::parse($request->check_out) : Carbon::tomorrow();
         $sort = in_array($request->query('sort'), ['terbaru', 'harga-asc', 'harga-desc', 'nama-asc', 'nama-desc'], true) ? $request->query('sort') : null;
         $capacity = $request->filled('capacity') ? max(1, (int) $request->capacity) : null;
 
-        // Cek dulu apakah ada maintenance block yang berlaku untuk SEMUA villa di rentang ini
-        $isGlobalBlocked = Maintenance::whereNull('villaID')
+        $isGlobalBlocked = $applyAvailability && Maintenance::whereNull('villaID')
             ->whereBetween('date', [$checkIn->toDateString(), $checkOut->copy()->subDay()->toDateString()])
             ->exists();
 
         $villas = Villa::with(['primaryPhoto', 'prices'])
             ->where('is_active', true)
             ->has('villaPhotos')
-            ->when($request->filled('lokasi'), function ($q) use ($request) {
-                $q->where('location', 'like', '%' . $request->lokasi . '%');
+            ->searchKeyword($q)
+            ->when($request->filled('lokasi'), function ($x) use ($request) {
+                $x->where('location', 'like', '%' . $request->lokasi . '%');
             })
-            ->when($capacity, function ($q) use ($capacity) {
-                $q->where('capacity', '>=', $capacity);
+            ->when($capacity, function ($x) use ($capacity) {
+                $x->where('capacity', '>=', $capacity);
             })
-            ->when(!$isGlobalBlocked, function ($q) use ($checkIn, $checkOut) { // skip filter maintenance kalau sudah pasti semua villa diblok (hasil kosong)
-                $q->whereDoesntHave('bookings', function ($q2) use ($checkIn, $checkOut) {
+            ->when($applyAvailability, function ($x) use ($checkIn, $checkOut, $isGlobalBlocked) { 
+                if ($isGlobalBlocked) { $x->whereRaw('1 = 0'); return; }
+                $x->whereDoesntHave('bookings', function ($q2) use ($checkIn, $checkOut) {
                         $q2->locking()
                         ->where('check_in', '<', $checkOut)
                         ->where('check_out', '>', $checkIn);
@@ -55,18 +70,20 @@ class VillaController extends Controller
                     ->whereDoesntHave('Maintenance', function ($q2) use ($checkIn, $checkOut) {
                         $q2->whereBetween('date', [$checkIn->toDateString(), $checkOut->copy()->subDay()->toDateString()]);
                     });
-            }, function ($q) { // kalau global blocked, langsung kosongkan hasil
-                $q->whereRaw('1 = 0');
             })
-            ->when($sort, function ($q) use ($sort) { // urutan hasil pencarian
+            ->when($sort, function ($x) use ($sort) {
                 match ($sort) {
-                    'terbaru'    => $q->orderByDesc('created_at'),
-                    'harga-asc'  => $q->withMin('prices as min_price', 'price')->orderBy('min_price'),
-                    'harga-desc' => $q->withMin('prices as min_price', 'price')->orderByDesc('min_price'),
-                    'nama-asc'   => $q->orderBy('name'),
-                    'nama-desc'  => $q->orderByDesc('name'),
+                    'terbaru'    => $x->orderByDesc('created_at'),
+                    'harga-asc'  => $x->withMin('prices as min_price', 'price')->orderBy('min_price'),
+                    'harga-desc' => $x->withMin('prices as min_price', 'price')->orderByDesc('min_price'),
+                    'nama-asc'   => $x->orderBy('name'),
+                    'nama-desc'  => $x->orderByDesc('name'),
                 };
-                $q->orderBy('name');
+                $x->orderBy('name');
+            })
+            ->when($q !== '' && !$sort, function ($x) use ($likeFirst) {
+                $x->orderByRaw('CASE WHEN name LIKE ? THEN 0 WHEN location LIKE ? THEN 1 ELSE 2 END', [$likeFirst, $likeFirst])
+                ->orderBy('name');
             })
             ->get();
 
@@ -77,14 +94,14 @@ class VillaController extends Controller
             ->pluck('location');
 
         $rekomendasi = collect();
-            if ($villas->isEmpty()) {
-                $rekomendasi = Villa::with(['primaryPhoto', 'prices'])
-                    ->where('is_active', true)
-                    ->has('villaPhotos')
-                    ->inRandomOrder()
-                    ->limit(8)
-                    ->get();
-            }
+        if ($villas->isEmpty()) {
+            $rekomendasi = Villa::with(['primaryPhoto', 'prices'])
+                ->where('is_active', true)
+                ->has('villaPhotos')
+                ->inRandomOrder()
+                ->limit(8)
+                ->get();
+        }
 
         return view('villa.villa', [
             'villas'    => $villas,
@@ -94,8 +111,10 @@ class VillaController extends Controller
             'lokasiTerpilih' => $request->lokasi ?? '',
             'capacity' => $capacity ?? '',
             'rekomendasi' => $rekomendasi,
-            'sudahSearch' => $request->filled('check_in') || $request->filled('lokasi'),
+            'sudahSearch' => $request->filled('check_in') || $request->filled('lokasi') || $q !== '',
             'sort' => $sort,
+            'q' => $q,
+            'tanggalAktif' => $applyAvailability,
         ]);
     }
     private function getAvailability(string $villaID): array

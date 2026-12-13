@@ -15,7 +15,7 @@
         <form action="{{ route('booking.cek.cari') }}" method="POST" class="cekbooking-search-form">
             @csrf
             <div class="form-group" style="margin-bottom:0; flex:1;">
-                <label>Kode Booking</label>
+                <label>Kode Booking</label> 
                 <input type="text" name="booking_code" required maxlength="50" placeholder="Contoh: BK-2026-ABC123" value="{{ old('booking_code') }}">
             </div>
             <div class="form-group" style="margin-bottom:0; flex:1;">

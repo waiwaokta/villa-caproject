@@ -41,9 +41,10 @@
                 <a href="{{ route('villa.search') }}">VILLA</a>
                 <a href="{{ route('tentang') }}">TENTANG</a>
                 <a href="{{ route('kontak') }}">KONTAK</a>
+                <a href="{{ route('booking.cek') }}">CEK BOOKING</a>
             </div>
 
-            <a href="/cek-booking" class="nav-btn">CEK BOOKING</a>
+            @include('partials.glb-search')
 
             <button class="nav-hamburger" type="button" aria-label="Buka menu" aria-expanded="false">
                 <i class="ti ti-menu-2"></i>
@@ -51,6 +52,7 @@
 
             {{-- Panel menu mobile --}}
             <div class="nav-mobile-menu">
+                @include('partials.glb-search')
                 <a href="{{ route('villa.search') }}" class="{{ request()->routeIs('villa.*') ? 'active' : '' }}">
                     <span class="nm-icon"><i class="ti ti-home-2"></i></span>
                     <span class="nm-text">Villa</span>

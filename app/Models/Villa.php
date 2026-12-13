@@ -71,4 +71,22 @@ class Villa extends Model
     {
         return $this->hasMany(Maintenance::class, 'villaID', 'villaID');
     }
+
+    public function scopeSearchKeyword($query, ?string $q)
+    {
+        $words = collect(preg_split('/\s+/', trim((string) $q), -1, PREG_SPLIT_NO_EMPTY))
+            ->reject(fn ($w) => mb_strtolower($w) === 'villa')
+            ->take(5); // batasi 5 kata
+
+        foreach ($words as $w) { // tiap kata harus cocok (AND), di salah satu kolom (OR)
+            $like = '%' . addcslashes($w, '%_\\') . '%'; // escape % dan _ supaya tidak dianggap wildcard
+            $query->where(function ($x) use ($like) { // WAJIB closure, supaya OR tidak merusak filter lain
+                $x->where('name', 'like', $like)
+                ->orWhere('location', 'like', $like)
+                ->orWhere('desc', 'like', $like);
+            });
+        }
+
+        return $query;
+    }
 }
