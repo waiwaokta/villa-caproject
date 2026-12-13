@@ -25,11 +25,17 @@
         </div>
         <div class="sf sf-checkin">
             <label>Check-in</label>
-            <input type="date" name="check_in" value="{{ $checkIn }}" min="{{ date('Y-m-d') }}">
+            <div class="date-field">
+                <span class="date-display" data-for="filter-checkin" data-placeholder="Pilih tanggal"></span>
+                <input type="date" id="filter-checkin" name="check_in" aria-label="Check-in" min="{{ date('Y-m-d') }}" value="{{ request('check_in') }}">
+            </div>
         </div>
-        <div class="sf sf-checkout">
+         <div class="sf sf-checkout">
             <label>Check-out</label>
-            <input type="date" name="check_out" value="{{ $checkOut }}">
+            <div class="date-field">
+                <span class="date-display" data-for="filter-checkout" data-placeholder="Pilih tanggal"></span>
+                <input type="date" id="filter-checkout" name="check_out" aria-label="Check-out" value="{{ request('check_out') }}">
+            </div>
         </div>
         <div class="sf sf-capacity">
             <label>Kapasitas</label>
@@ -39,12 +45,18 @@
             <i class="ti ti-search"></i><span class="search-btn-text"> Cari</span>
         </button>
         @if ($sort) <input type="hidden" name="sort" value="{{ $sort }}"> @endif
+        @if ($q !== '') <input type="hidden" name="q" value="{{ $q }}"> @endif {{-- kata kunci ikut terkirim saat lokasi atau kapasitas diubah --}}
     </form>
 
     <div class="villa-result-info">
         <p>
-            <span class="result-full">{{ count($villas) }} villa tersedia untuk tanggal {{ \Carbon\Carbon::parse($checkIn)->translatedFormat('d M Y') }} — {{ \Carbon\Carbon::parse($checkOut)->translatedFormat('d M Y') }}@if($capacity), kapasitas minimal {{ $capacity }} orang @endif</span>
-            <span class="result-short">{{ $villas->count() }} villa tersedia dari pencarian</span>
+            @if ($q !== '' && !$tanggalAktif) {{-- BARU: pencarian kata kunci, tanggal tidak disebut --}}
+                <span class="result-full">{{ $villas->count() }} villa ditemukan untuk "{{ $q }}"</span>
+                <span class="result-short">{{ $villas->count() }} villa ditemukan</span>
+            @else
+                <span class="result-full">{{ count($villas) }} villa tersedia untuk tanggal {{ \Carbon\Carbon::parse($checkIn)->translatedFormat('d M Y') }} — {{ \Carbon\Carbon::parse($checkOut)->translatedFormat('d M Y') }}@if($capacity), kapasitas minimal {{ $capacity }} orang @endif</span>
+                <span class="result-short">{{ $villas->count() }} villa tersedia dari pencarian</span>
+            @endif
         </p>
         @if ($villas->count() > 1) {{-- sortir tidak berguna untuk satu hasil --}}
             @php
@@ -88,9 +100,19 @@
 
     @if($villas->isEmpty())
         <div class="villa-empty">
-            <i class="ti ti-calendar-off"></i>
-            <p>Villa tidak tersedia untuk tanggal, lokasi{{ $capacity ? ', dan kapasitas' : '' }} yang dipilih.</p>            
-            <p class="villa-empty-sub">Coba ganti tanggal atau lokasi pencarian.</p>
+            @if ($q !== '' && !$tanggalAktif) {{-- BARU: kata kunci tidak cocok --}}
+                <i class="ti ti-search-off"></i>
+                <p>Tidak ada villa yang cocok dengan "{{ $q }}".</p>
+                <p class="villa-empty-sub">Periksa ejaan atau coba kata kunci lain, misalnya nama villa atau lokasi.</p>
+            @elseif ($q !== '') {{-- BARU: kata kunci cocok, tapi tanggal atau filter lain tidak memenuhi --}}
+                <i class="ti ti-calendar-off"></i>
+                <p>Tidak ada villa "{{ $q }}" yang tersedia untuk tanggal dan filter yang dipilih.</p>
+                <p class="villa-empty-sub">Coba ganti tanggal, lokasi, atau kapasitas.</p>
+            @else
+                <i class="ti ti-calendar-off"></i>
+                <p>Villa tidak tersedia untuk tanggal, lokasi{{ $capacity ? ', dan kapasitas' : '' }} yang dipilih.</p>
+                <p class="villa-empty-sub">Coba ganti tanggal atau lokasi pencarian.</p>
+            @endif
         </div>
         @if ($rekomendasi->isNotEmpty())
             <div class="villa-rekomendasi">

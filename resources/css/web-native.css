@@ -101,7 +101,7 @@ a { text-decoration: none; color: inherit; }
 }
 .nav-brand {
     color: #fff;
-    font-size: 15px;
+    font-size: 20px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -109,16 +109,17 @@ a { text-decoration: none; color: inherit; }
     letter-spacing: -0.01em;
 }
 .nav-brand-img {
-    height: 32px;
+    height: 36px;
     width: auto;
     object-fit: contain;
     vertical-align: middle;
+    margin-top: 2px;
 }
 
 .nav-brand-text {
     color: var(--cream);
     font-weight: 700;
-    font-size: 16px;
+    font-size: 18px;
 }
 .nav-links { display: flex; gap: 28px; }
 .nav-links a {
@@ -273,6 +274,27 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* ============================================
+   GLOBAL SEARCH
+   ============================================ */
+.glb-search { position: relative; flex: 0 0 auto; width: 170px; margin: 0; }
+.glb-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; color: rgba(255,255,255,.55); pointer-events: none; }
+.glb-search input { width: 100%; height: 36px; padding: 0 12px 0 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.08); color: #fff; font-family: inherit; font-size: 13px; outline: none; -webkit-appearance: none; appearance: none; transition: background .2s, border-color .2s; }
+.glb-search input::placeholder { color: rgba(255,255,255,.5); }
+.glb-search input:focus { background: rgba(255,255,255,.14); border-color: var(--blue-accent); }
+.glb-search input::-webkit-search-cancel-button { -webkit-appearance: none; } /* hilangkan tombol silang bawaan Safari/Chrome */
+.glb-search.is-locked { opacity: .45; cursor: not-allowed; } /* tampilan nonaktif */
+.glb-search.is-locked input { cursor: not-allowed; }
+
+@media (max-width: 768px) {
+    .nav > .glb-search { display: none; }
+    .nav-mobile-menu .glb-search { width: 100%; margin: 0 0 6px; }
+    .nav-mobile-menu .glb-search input { height: 40px; padding-left: 38px; font-size: 16px; }
+}
+@media (min-width: 1025px) {
+    .nav-links { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+}
+
+/* ============================================
    FOOTER
    ============================================ */
 .footer-new {
@@ -331,7 +353,7 @@ a { text-decoration: none; color: inherit; }
     width: fit-content;
 }
 .footer-logo i { color: var(--blue-accent); font-size: 22px; }
-.footer-logo-img { height: 42px; width: auto; object-fit: contain; vertical-align: middle; margin-top: -4px;}
+.footer-logo-img { height: 48px; width: auto; object-fit: contain; vertical-align: middle; margin-top: -10px;}
 
 .footer-desc {
     font-size: 12.5px;
@@ -377,7 +399,7 @@ a { text-decoration: none; color: inherit; }
 .footer-logo-text {
     color: var(--cream);
     font-weight: 800;
-    font-size: 14px;
+    font-size: 20px;
 }
 
 .footer-col a {
@@ -558,25 +580,17 @@ a { text-decoration: none; color: inherit; }
    ENTRANCE ANIMATION — hero h1 & p, fade+blur+slide up
    ============================================ */
 @keyframes heroFadeInUp {
-    from {
-        opacity: 0;
-        filter: blur(5px);
-        transform: translateY(24px);
-    }
-    to {
-        opacity: 1;
-        filter: blur(0);
-        transform: translateY(0);
-    }
+    from { opacity: 0; filter: blur(5px); transform: translateY(24px); }
+    to   { opacity: 1; filter: none; transform: none; } /* none, bukan blur(0) dan translateY(0), supaya tidak jadi layer GPU permanen */
 }
 
 .hero h1 {
-    animation: heroFadeInUp 0.9s ease-out both; 
+    animation: heroFadeInUp 0.9s ease-out backwards; /* backwards, bukan both: setelah selesai efek dilepas */
 }
 
 .hero p {
-    animation: heroFadeInUp 0.9s ease-out both; 
-    animation-delay: 0.15s; 
+    animation: heroFadeInUp 0.9s ease-out backwards;
+    animation-delay: 0.15s;
 }
 
 .search-box {
@@ -592,7 +606,7 @@ a { text-decoration: none; color: inherit; }
 }
 
 .hero .search-box {
-    animation: heroFadeInUp 0.9s ease-out both;
+    animation: heroFadeInUp 0.9s ease-out backwards;
     animation-delay: 0.3s;
 }
 
@@ -608,6 +622,7 @@ a { text-decoration: none; color: inherit; }
     border: 1.5px solid #ebebeb;
     border-radius: 8px;
     padding: 8px 10px;
+    height: 38px; 
     font-size: 13px;
     font-weight: 500;
     color: #1a1a18;
@@ -623,7 +638,8 @@ a { text-decoration: none; color: inherit; }
     color: #fff;
     border: none;
     border-radius: 10px;
-    padding: 10px 22px;
+    padding: 0px 22px;
+    height: 38px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -992,17 +1008,62 @@ a { text-decoration: none; color: inherit; }
     .search-box .sf.sf-checkout { order: 2; }
 
     /* baris 2: lokasi, kapasitas, tombol cari kecil */
-    .search-box .sf.sf-lokasi   { order: 3; flex: 0 0 calc(50% - 5px);; min-width: 0; }
+    .search-box .sf.sf-lokasi   { order: 3; flex: 0 0 calc(50% - 5px); min-width: 0; }
     .search-box .sf.sf-capacity { order: 4; flex: 0 0 84px; min-width: 0; }
     .search-box .search-btn {
         order: 5;
-        flex: 0 0 62px;
-        width: 62px;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 62px;
         height: 38px;
         padding: 0;
         justify-content: center;
     }
     .search-btn-text { display: none; }
+}
+
+/* ---------- Perbaikan iOS Safari: date, select, number ---------- */
+@supports (-webkit-touch-callout: none) {
+    .hero-section-wrap::before { mix-blend-mode: normal; opacity: .3; }
+}
+.sf input {
+    font-size: 13px;
+}
+.sf select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    height: 38px;
+    line-height: 1.2;
+    border-radius: 8px;
+}
+.date-field { position: relative; height: 38px; overflow: hidden; border: 1.5px solid #ebebeb; border-radius: 8px; background: #fff; transition: border-color .2s; } /* ukuran kotak sama di semua browser */
+.date-field:focus-within { border-color: var(--blue-accent); }
+.date-display { display: flex; align-items: center; height: 100%; padding: 0 10px; font-size: 13px; font-weight: 500; color: #1a1a18; white-space: nowrap; } /* teks tanggal */
+.date-display.is-empty { color: #aaa; } /* warna placeholder */
+.sf .date-field input[type="date"],
+.form-group .date-field input[type="date"] {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; min-width: 0; max-width: none;
+    
+    margin: 0; padding: 0; border: 0;
+    opacity: 0;
+    -webkit-appearance: none; appearance: none;
+    cursor: pointer; font-size: 16px;
+}
+.form-group .date-field { height: 42px; border-color: #e5e5e1; }
+.form-group .date-display { padding: 0 12px; }
+.date-field.input-error { border-color: #E53E3E; background: #FFF8F8; } 
+.date-field input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+}
+.sf select {
+    font-size: 13px;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23777' stroke-width='2'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
 }
 
 /* ============================================
@@ -1436,7 +1497,7 @@ a { text-decoration: none; color: inherit; }
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 24px;
+    padding: 24px 24px 10px;
     margin-bottom: 20px;
 }
 .form-section h2 {
@@ -1464,7 +1525,7 @@ a { text-decoration: none; color: inherit; }
 .form-group { margin-bottom: 14px; }
 .form-group label {
     display: block;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     margin-bottom: 6px;
     color: var(--text);
@@ -1472,10 +1533,11 @@ a { text-decoration: none; color: inherit; }
 .optional-tag { font-weight: 400; color: var(--text-secondary); font-size: 11px; }
 .form-group input[type="text"],
 .form-group input[type="date"] {
+    height: 42px;
     width: 100%;
     border: 1.5px solid #e5e5e1;
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 0px 12px;
     font-size: 13px;
     font-family: inherit;
     outline: none;
@@ -1484,12 +1546,25 @@ a { text-decoration: none; color: inherit; }
 .form-group input[type="text"]:focus,
 .form-group input[type="date"]:focus { border-color: var(--blue-accent); }
 .form-group input[type="file"] {
+    height: 42px;
     width: 100%;
     font-size: 12px;
     border: 1.5px solid #e5e5e1;
     border-radius: 8px;
-    padding: 10px;
+    padding: 5px 12px;
     font-family: inherit;
+}
+.form-group input[type="file"]::file-selector-button { 
+    height: 28px; 
+    padding: 6px 12px 4px; 
+    margin-right: 10px; 
+    border: 0; 
+    border-radius: 6px; 
+    background: var(--cream2); 
+    font-family: inherit; 
+    font-size: 12px; 
+    font-weight: 600; 
+    cursor: pointer; 
 }
 .rekening-info {
     background: var(--cream2);
@@ -1527,6 +1602,7 @@ a { text-decoration: none; color: inherit; }
     font-size: 11px;
     color: var(--text-secondary);
     margin-top: 6px;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -1621,11 +1697,13 @@ a { text-decoration: none; color: inherit; }
 
 /* RESPONSIVE — Form Booking */
 @media (max-width: 968px) {
-    .booking-grid { grid-template-columns: 1fr; }
+    .booking-grid { grid-template-columns: 1fr; gap: 0;}
     .estimate-card { position: static; }
 }
 
 @media (max-width: 640px) {
+    .form-row { gap: 0; }
+    .form-hint { margin-top: 10px; }
     .booking-page { padding: 20px; }
     .form-row, .radio-group { grid-template-columns: 1fr; }
     .booking-header h1 { font-size: 20px; }
@@ -1665,7 +1743,7 @@ a { text-decoration: none; color: inherit; }
 .confirm-note {
     background: var(--cream2);
     padding: 12px 16px;
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1718,7 +1796,7 @@ a { text-decoration: none; color: inherit; }
     display: flex;
     gap: 10px;
     justify-content: center;
-    margin-top: 8px;
+    margin-top: 16px;
     flex-wrap: wrap;
 }
 .confirm-actions .btn-cek-status,
@@ -1726,6 +1804,7 @@ a { text-decoration: none; color: inherit; }
     flex: 1;
     justify-content: center;
     min-width: 180px;
+    min-height: 46px;
     margin-top: 0;
     padding: 12px 20px;
 }
@@ -1733,6 +1812,7 @@ a { text-decoration: none; color: inherit; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    padding: 10px 18px; 
     background: transparent;
     color: var(--blue);
     border: 1.5px solid var(--blue);
@@ -1760,6 +1840,7 @@ a { text-decoration: none; color: inherit; }
 }
 .cekbooking-search-form { display: flex; gap: 12px; align-items: flex-end; }
 .cekbooking-search-form .form-group input {
+    height: 40px;
     width: 100%;
     border: 1.5px solid #e5e5e1;
     border-radius: 8px;
@@ -1775,14 +1856,16 @@ a { text-decoration: none; color: inherit; }
     background: linear-gradient(135deg, var(--blue) 0%, var(--blue-accent) 100%);
     color: #fff;
     border: none;
-    border-radius: 8px;
-    padding: 10px 22px;
+    border-radius: 10px;
+    padding: 0px 22px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    height:40px;
     white-space: nowrap;
     transition: opacity .2s;
 }
@@ -1896,6 +1979,13 @@ a { text-decoration: none; color: inherit; }
 .timeline-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
 .timeline-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 6px; }
 .timeline-date { font-size: 11px; color: var(--text-secondary); font-style: italic; }
+.timeline-content .btn-cek-status { 
+    margin-top: 12px; 
+    padding: 6px 12px; 
+    font-size: 12px; 
+    gap: 6px; 
+    border-radius: 8px; 
+}
 
 .timeline-success .timeline-title { color: #2E7D32; }
 .timeline-danger .timeline-title { color: #C0392B; }
@@ -1915,9 +2005,11 @@ a { text-decoration: none; color: inherit; }
 
 @media (max-width: 640px) {
     .cekbooking-page { padding: 24px 20px 60px; }
-    .cekbooking-search-form { flex-direction: column; align-items: stretch; }
+    .cekbooking-search-form { flex-wrap: wrap; align-items: flex-end; gap: 12px 10px; }
     .cekbooking-result-info { grid-template-columns: 1fr 1fr; }
     .cekbooking-result-header { flex-direction: column; }
+    .cekbooking-search-form .form-group { min-width: 0; }
+    .cekbooking-search-form .btn-cek-booking { flex: 1 1 100%; }
     .cekbooking-info-item:nth-child(1) { order: 1; }
     .cekbooking-info-item:nth-child(2) { order: 2; }
     .cekbooking-info-item:nth-child(3) { order: 3; }
@@ -1998,14 +2090,15 @@ a { text-decoration: none; color: inherit; }
 .sort-menu {
     position: absolute;
     top: calc(100% + 6px);
-    right: 0;
+    --r: 12px;
+    --pad: 6px;
+    padding: var(--pad);
     z-index: 30;
     min-width: 100%;
     width: max-content;
-    padding: 6px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r);
     box-shadow: 0 12px 28px rgba(0, 0, 0, .12);
     opacity: 0;
     visibility: hidden;
@@ -2023,7 +2116,7 @@ a { text-decoration: none; color: inherit; }
     gap: 18px;
     padding: 9px 10px;
     border: none;
-    border-radius: 8px;
+    border-radius: max(2px, calc(var(--r) - var(--pad) - 1px)); 
     background: transparent;
     font-family: inherit;
     font-size: 12.5px;
@@ -2088,7 +2181,7 @@ a { text-decoration: none; color: inherit; }
 
 .villa-card-body {
     flex: 1;
-    padding: 18px 20px;
+    padding: 18px 20px 20px;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -2140,7 +2233,7 @@ a { text-decoration: none; color: inherit; }
     font-size: 12px;
     font-weight: 700;
     padding: 9px 18px;
-    border-radius: 8px;
+    border-radius: 10px;
     white-space: nowrap;
 }
 
@@ -2592,7 +2685,7 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     flex-wrap: wrap;
     gap: .75rem 1rem;
-    margin: 1.25rem 0;
+    margin: 1.25rem 0 16px;
     padding: 1rem 1.15rem;
     text-align: left;
     background: var(--cream2);
@@ -2668,15 +2761,41 @@ a { text-decoration: none; color: inherit; }
    ============================================ */
 [hidden] { display: none !important; }
 
-.nota-card h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: .6rem; }
-.nota-sub { font-size: .9rem; line-height: 1.65; color: #666; margin-bottom: .9rem; }
-.nota-code { font-size: .85rem; color: #666; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid #eee; }
+.nota-card h1 { 
+    font-size: 1.35rem; 
+    font-weight: 700; 
+    letter-spacing: -0.02em; 
+    margin-bottom: .6rem; 
+}
+.nota-sub { 
+    font-size: .9rem; 
+    line-height: 1.65; 
+    color: #666; 
+    margin-bottom: .9rem; 
+}
+.nota-code { 
+    font-size: .85rem; 
+    color: #666; 
+    margin-bottom: 1.25rem; 
+    padding-bottom: 1rem; 
+    border-bottom: 1px solid #eee; 
+}
 .nota-code strong { color: var(--blue-dark); letter-spacing: .02em; }
 
 .nota-card .btn-cek-status,
-.modal-box .btn-cek-status { padding: 12px 22px; cursor: pointer; font-family: inherit; line-height: 1.2; }
+.modal-box .btn-back-home { 
+    border: 1.5px solid transparent; 
+    cursor: pointer; 
+    font-family: inherit; 
+    line-height: 1.2; 
+}
 .nota-card .btn-back-home,
-.modal-box .btn-back-home { border: none; cursor: pointer; font-family: inherit; line-height: 1.2; }
+.modal-box .btn-back-home { 
+    border: none; 
+    cursor: pointer; 
+    font-family: inherit; 
+    line-height: 1.2; 
+}
 .nota-card > .btn-back-home { margin-top: .5rem; }
 
 .modal-box h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .6rem; }
@@ -2733,6 +2852,20 @@ a { text-decoration: none; color: inherit; }
 
 #qrisBox p { font-size: .85rem; color: #666; margin-top: .35rem; text-wrap: balance; }
 #qrisBox #payState { color: #B8720A; }
+
+.qris-url-box { margin-top: 12px; max-width: 360px; }
+.qris-url-box label { display: block; font-size: 12px; margin-bottom: 4px; }
+.qris-url-row { display: flex; gap: 6px; }
+.qris-url-row input { 
+    flex: 1; 
+    min-width: 0; 
+    padding: 6px 8px; 
+    font-size: 12px; 
+    font-family: inherit; 
+    border: 1.5px solid #e5e5e1; 
+    border-radius: 8px;
+}
+.qris-url-row button { padding: 6px 12px; cursor: pointer; }
 
 @media (max-width: 600px) {
     #btnPay { justify-self: stretch; }

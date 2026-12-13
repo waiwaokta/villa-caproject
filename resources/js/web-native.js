@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initStatTicker();
     initVillaCardClick();
     initVillaSearchDateGuard();
+    initDateFields()
     initTickerCardVilla();
     initNotaPage();
     initLoadingButtons();
@@ -125,6 +126,11 @@ function initSearchFilter() {
     const checkoutInput = document.getElementById('filter-checkout');
 
     function syncCheckoutMin() { // function terpisah biar bisa dipanggil langsung di awal juga
+        const today = getTodayLocal(); // BARU: pakai tanggal perangkat, bukan min dari server
+        if (checkinInput.value && checkinInput.value < today) { // BARU: Safari mengabaikan min di kalender
+            checkinInput.value = today; // BARU: paksa balik ke hari ini
+            syncDateDisplay(checkinInput); // BARU: teks di kotak ikut berubah
+        }
         if (!checkinInput.value) return;
         const nextDay = new Date(checkinInput.value + 'T00:00:00');
         nextDay.setDate(nextDay.getDate() + 1);
@@ -135,6 +141,7 @@ function initSearchFilter() {
         checkoutInput.min = minCheckout;
         if (checkoutInput.value && checkoutInput.value < minCheckout) { // kalau value sekarang udah invalid, reset otomatis
             checkoutInput.value = minCheckout;
+            syncDateDisplay(checkoutInput); // BARU: sinkronkan teks kotak check-out
         }
     }
 
@@ -150,7 +157,7 @@ function initSearchFilter() {
         checkoutInput.value = `${y}-${m}-${d}`;
     }
     if (checkinInput && checkoutInput) {
-        syncCheckoutMin(); // diubah — panggil function baru, bukan inline lagi
+        syncCheckoutMin();
     }
 
     window.doSearch = function () {
@@ -167,7 +174,16 @@ function initSearchFilter() {
     };
 
     if (checkinInput) {
-        checkinInput.addEventListener('change', syncCheckoutMin); // diubah — pakai function baru, bukan inline
+        ['change', 'input'].forEach(ev => checkinInput.addEventListener(ev, syncCheckoutMin)); // UBAH: sebelumnya hanya 'change', iOS kadang hanya memicu 'input'
+    }
+
+    if (checkoutInput) { // BARU: guard check-out, Safari mengabaikan min di kalender
+        ['change', 'input'].forEach(ev => checkoutInput.addEventListener(ev, () => {
+            if (checkoutInput.min && checkoutInput.value && checkoutInput.value < checkoutInput.min) {
+                checkoutInput.value = checkoutInput.min; // paksa balik ke tanggal minimum
+                syncDateDisplay(checkoutInput); // teks di kotak ikut berubah
+            }
+        }));
     }
 }
 
@@ -183,6 +199,11 @@ function initVillaSearchDateGuard() {
     if (!checkinInput || !checkoutInput) return;
 
     function syncMin() {
+        const today = getTodayLocal();
+        if (checkinInput.value && checkinInput.value < today) {
+            checkinInput.value = today;
+            syncDateDisplay(checkinInput);
+        }
         if (!checkinInput.value) return;
         const nextDay = new Date(checkinInput.value + 'T00:00:00');
         nextDay.setDate(nextDay.getDate() + 1);
@@ -193,13 +214,20 @@ function initVillaSearchDateGuard() {
         checkoutInput.min = minCheckout;
         if (checkoutInput.value && checkoutInput.value < minCheckout) {
             checkoutInput.value = minCheckout;
+            syncDateDisplay(checkoutInput);
         }
     }
 
-    syncMin(); // jalankan sekali di awal, karena value sudah terisi dari controller
-    checkinInput.addEventListener('change', syncMin);
-}
+    syncMin();
+    ['change', 'input'].forEach(ev => checkinInput.addEventListener(ev, syncMin));
 
+    ['change', 'input'].forEach(ev => checkoutInput.addEventListener(ev, () => {
+        if (checkoutInput.min && checkoutInput.value && checkoutInput.value < checkoutInput.min) {
+            checkoutInput.value = checkoutInput.min;
+            syncDateDisplay(checkoutInput);
+        }
+    }));
+}
 // ============================================
 // KAPASITAS — beranda dan /cari, tersimpan sementara selama tab terbuka
 // ============================================
@@ -278,6 +306,33 @@ function initSortVilla() {
             params.set('sort', opt.dataset.value);
             window.location.search = params.toString();
         });
+    });
+}
+
+// ============================================
+// IOS & ANDROID SEARCH BOX DATE FIX
+// ============================================
+function syncDateDisplay(input) {
+    const box = input.closest('.date-field')?.querySelector('.date-display'); // kotak tampilan di sebelah input
+    if (!box) return; // input ini tidak memakai kotak kustom, skip
+    if (!input.value) {
+        box.textContent = box.dataset.placeholder || 'Pilih tanggal';
+        box.classList.add('is-empty');
+        return;
+    }
+    const [y, m, d] = input.value.split('-').map(Number);
+    box.textContent = new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    box.classList.remove('is-empty');
+}
+
+function initDateFields() {
+    document.querySelectorAll('.date-field input[type="date"]').forEach(input => {
+        syncDateDisplay(input);
+        ['change', 'input'].forEach(ev => input.addEventListener(ev, () => syncDateDisplay(input)));
+        input.addEventListener('click', () => { try { input.showPicker(); } catch (e) {} });
+    });
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('.date-field input[type="date"]').forEach(syncDateDisplay);
     });
 }
 
@@ -570,7 +625,8 @@ function initBookingForm() {
         const selected = checkInInput.value;
 
         if (selected < todayStr) {
-            checkInInput.value = todayStr; 
+            checkInInput.value = todayStr;
+            syncDateDisplay(checkInInput);
         }
 
         const nextDay = new Date(checkInInput.value + 'T00:00:00');
@@ -581,7 +637,8 @@ function initBookingForm() {
         const nextDayStr = `${y}-${m}-${d}`;
 
         checkOutInput.min = nextDayStr;
-        checkOutInput.value = nextDayStr; 
+        checkOutInput.value = nextDayStr;
+        syncDateDisplay(checkOutInput); 
     }
 
     if (!checkInInput.value) {
@@ -612,6 +669,17 @@ function initBookingForm() {
     });
 
     fetchEstimate();
+
+    ['change', 'input'].forEach(ev => checkInInput.addEventListener(ev, syncCheckOutFromCheckIn)); // UBAH: iOS kadang hanya memicu 'input', dan Safari mengabaikan min
+    checkInInput.addEventListener('change', fetchEstimate); // hitung ulang estimasi setelah tanggal dirapikan
+
+    ['change', 'input'].forEach(ev => checkOutInput.addEventListener(ev, () => { // BARU: guard check-out, Safari mengabaikan min di kalender
+        if (checkOutInput.min && checkOutInput.value && checkOutInput.value < checkOutInput.min) {
+            checkOutInput.value = checkOutInput.min; // paksa balik ke tanggal minimum
+            syncDateDisplay(checkOutInput);
+        }
+    }));
+    checkOutInput.addEventListener('change', fetchEstimate);
 
     checkInInput.addEventListener('change', () => { 
         syncCheckOutFromCheckIn();
@@ -712,7 +780,8 @@ function initNotaPage() {
     const statusUrl = page.dataset.statusUrl;
     const cancelUrl = page.dataset.cancelUrl;
     const payUrl    = page.dataset.payUrl;
-    const qrUrl     = page.dataset.qrUrl; // terisi kalau halaman di-reload setelah QR dibuat
+    const qrUrl     = page.dataset.qrUrl;
+    const qrSourceUrl = page.dataset.qrSourceUrl; // url asli midtrans
     const csrf      = page.dataset.csrf;
     const cd        = document.getElementById('countdown');
     const modal     = document.getElementById('leaveModal');
@@ -774,12 +843,14 @@ function initNotaPage() {
     });
 
     // Tampilkan QR dan mulai polling status pembayaran
-    function showQr(url) {
+    function showQr(url, sourceUrl) { // tambah parameter sourceUrl
         qrisImg.src = url;
         qrisImg.hidden = false;
         holder.hidden = true;
         qrisBox.hidden = false;
         btnPay.hidden = true;
+        document.getElementById('qrisUrl').value = sourceUrl || ''; // isi kolom dgn URL Midtrans
+        document.getElementById('qrisUrlBox').hidden = !sourceUrl;
         if (!pollTimer) pollTimer = setInterval(pollStatus, 4000);
     }
 
@@ -789,6 +860,7 @@ function initNotaPage() {
         pollTimer = null;
         qrisImg.hidden = true;
         qrisBox.hidden = true;
+        document.getElementById('qrisUrlBox').hidden = true;
         btnPay.hidden = false;
         btnPay.disabled = false;
     }
@@ -824,7 +896,7 @@ function initNotaPage() {
             if (!res.ok) throw new Error(data.error || 'Gagal membuat QRIS.');
 
             expires = new Date(data.expires_at); // batas waktu diperpanjang sejak QR dibuat
-            showQr(data.qr_url);
+            showQr(data.qr_url, data.qr_source_url);
             setButtonLoading(btnPay, false);
         } catch (err) {
             console.error('Gagal membuat QRIS', err);
@@ -834,7 +906,19 @@ function initNotaPage() {
         }
     });
 
-    if (qrUrl) showQr(qrUrl); // halaman di-reload setelah QR dibuat
+    document.getElementById('copyQrisUrl').addEventListener('click', async () => {
+        const input = document.getElementById('qrisUrl');
+        const msg = document.getElementById('copyQrisMsg');
+        try {
+            await navigator.clipboard.writeText(input.value);
+        } catch (e) {
+            input.select(); document.execCommand('copy');
+        }
+        msg.textContent = 'URL tersalin';
+        setTimeout(() => msg.textContent = '', 2000);
+    });
+
+    if (qrUrl) showQr(qrUrl, qrSourceUrl); // halaman di-reload setelah QR dibuat
 }
 
 // ============================================
