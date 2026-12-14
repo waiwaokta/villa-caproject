@@ -288,7 +288,7 @@ a { text-decoration: none; color: inherit; }
 @media (max-width: 768px) {
     .nav > .glb-search { display: none; }
     .nav-mobile-menu .glb-search { width: 100%; margin: 0 0 6px; }
-    .nav-mobile-menu .glb-search input { height: 40px; padding-left: 38px; font-size: 16px; }
+    .nav-mobile-menu .glb-search input { height: 40px; padding-left: 36px; font-size: 16px; }
 }
 @media (min-width: 1025px) {
     .nav-links { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -979,13 +979,20 @@ a { text-decoration: none; color: inherit; }
     .hero h1 { font-size: 24px; }
     .why-grid, .testi-grid { grid-template-columns: 1fr; }
     .steps-wrap { grid-template-columns: 1fr; gap: 28px; }
+    .fw-slider-header { padding: 32px 20px 16px; }
     .fw-slide-bg { height: 60vh; min-height: 380px; }
-    .fw-content { padding: 20px 24px; }
-    .fw-title { font-size: 20px; }
-    .fw-actions { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .fw-content { padding: 20px 20px 36px; }
+    .fw-title { font-size: 24px; }
+    .fw-meta { margin-bottom: 12px; }
+    .fw-actions { flex-direction: row; align-items: center; gap: 8px; }
     .fw-btn-detail { order: -1; }
-    .fw-price { margin-left: 0; padding-left: 0; border-left: none; }
-    .fw-counter, .fw-dots { right: 24px; }
+    .fw-price { order: -2; flex: 1 1 100%; margin-left: 0; padding-left: 0; margin-bottom: 8px; border-left: none; }
+    .fw-counter, .fw-dots { right: 20px; }
+    .fw-btn-book,
+    .fw-btn-detail { flex: 0 0 auto; padding: 11px 14px; white-space: nowrap; }
+    .fw-dot { width: 4px; height: 4px; margin: 0 2px; }
+    .fw-dot.active { width: 14px; border-radius: 2px; }
+    .fw-dot.is-edge { width: 3px; height: 3px; }
 }
 
 /* ---------- Kolom kapasitas & search box ---------- */
@@ -1471,6 +1478,16 @@ a { text-decoration: none; color: inherit; }
     font-size: 12px;
     margin-top: 10px;
     font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .lightbox-img-wrap { width: 92vw; height: auto; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 14px 16px; } /* 92vw: ruang samping tidak dipakai panah lagi. height auto: kotak mengikuti gambar, tidak ada ruang kosong di antara gambar dan panah */
+    .lightbox-img-wrap img { grid-column: 1 / -1; grid-row: 1; max-height: 65vh; } /* gambar satu baris penuh di atas, tidak diperkecil (malah sedikit lebih lebar dari sebelumnya) */
+    .lightbox-btn-prev,
+    .lightbox-btn-next { position: static; transform: none; grid-row: 2; } /* panah ke baris bawah gambar, left dan right negatif lama diabaikan */
+    .lightbox-btn-prev { justify-self: end; } /* panah kiri rapat ke tengah */
+    .lightbox-btn-next { justify-self: start; } /* panah kanan rapat ke tengah */
+    .lightbox-thumbs { max-width: 92vw; } /* UBAH: sebelumnya 80vw, supaya selebar gambar */
 }
 
 /* ============================================

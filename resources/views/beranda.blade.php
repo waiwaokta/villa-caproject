@@ -90,12 +90,6 @@
                             <div class="fw-top-fade"></div>
                             <div class="fw-overlay"></div>
                             <div class="fw-content">
-                                @if($villa->location)
-                                    <div class="fw-badge">
-                                        <i class="ti ti-map-pin" style="font-size:11px"></i>
-                                        {{ $villa->location }}
-                                    </div>
-                                @endif
                                 <h3 class="fw-title">{{ $villa->name }}</h3>
                                 @if($villa->desc)
                                     <p class="fw-desc">{{ Str::limit($villa->desc, 110) }}</p>
