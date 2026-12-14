@@ -1327,13 +1327,13 @@ a { text-decoration: none; color: inherit; }
     display: grid;
     grid-template-columns: 1fr auto;
     padding: 7px 0;
-    font-size: 12px;
+    font-size: 14px;
     border-bottom: 1px solid var(--cream2);
 }
 .price-row > :nth-child(2) { text-align: right; }
 .price-row-header { font-weight: 700; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .price-label { font-weight: 600; color: var(--text); }
-.price-value { font-weight: 500; color: var(--text-secondary); }
+.price-value { font-weight: 700; color: var(--text-secondary); }
 .price-note { font-size: 11px; color: var(--text-secondary); margin-top: 10px; font-style: italic; }
 
 .btn-book-now {
